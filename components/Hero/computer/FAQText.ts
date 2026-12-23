@@ -2,7 +2,7 @@ export const Faqs = [
   {
     id: 1,
     question: "What is TYOH?",
-    answer: `The Yard of Horror (TYOH) is an NFT project on the Cardano blockchain. There are 5000 unique NFTs ready to fall in the hands of investors. With one of these spooky characters, you gain access to the TYOH mobile where you can earn $TYOH tokens.`,
+    answer: `The Yard of Horror (TYOH) is an NFT project on the Cardano blockchain. There are 5000 unique NFTs ready to fall in the hands of investors. With one of these spooky characters, you gain access to the TYOH mobile game where you can earn $TYOH tokens.`,
   },
   {
     id: 2,
@@ -27,7 +27,7 @@ export const Faqs = [
   {
     id: 6,
     question: "Wen game?",
-    answer: `The published game, now freely available to the public SOON, will be available to download from the Google Play Store and App Store as well!`,
+    answer: `The game will be freely available to the public SOON, and you will be able to download it from the Google Play Store and the App Store!`,
   },
   {
     id: 7,
