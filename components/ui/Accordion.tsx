@@ -1,21 +1,18 @@
-import React, { createContext, useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { createContext, useContext, useId, useMemo } from "react";
 
 /**
- * Minimal local replacement for the (now removed) `@material-tailwind/react`
- * Accordion / AccordionHeader / AccordionBody trio. Only implements what
- * components/Hero/computer/FAQ.tsx actually uses: an open/closed boolean
- * driving a plus/minus icon and an animated-height body.
+ * Small local accordion (heading with a toggle button + collapsible body),
+ * used by components/Hero/computer/FAQ.tsx.
  *
- * DOM structure, default classes and animation timing intentionally mirror
- * the previously installed library (1.4.2) exactly, so the rendered page is
- * unchanged. Default utility classes are only included where they already
- * produced a CSS rule under this project's Tailwind config (content only
- * scans ./pages and ./components, never node_modules) - anything else the
- * library used to add had no visual effect and is left out on purpose.
+ * The body collapses through a `grid-template-rows: 0fr <-> 1fr` transition,
+ * so no height is measured in JavaScript: the server HTML already has the
+ * right height, and an open answer keeps fitting when its text re-wraps (for
+ * example after a phone is rotated).
  */
 
 interface AccordionContextValue {
   open: boolean;
+  bodyId: string;
 }
 
 const AccordionContext = createContext<AccordionContextValue | null>(null);
@@ -31,11 +28,7 @@ function useAccordionState() {
 }
 
 function mergeClassNames(...classes: Array<string | undefined | false>) {
-  const kept: string[] = [];
-  for (const value of classes) {
-    if (value) kept.push(value);
-  }
-  return kept.join(" ");
+  return classes.filter(Boolean).join(" ");
 }
 
 export interface AccordionProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -44,13 +37,17 @@ export interface AccordionProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>(
   ({ open, className, children, ...rest }, ref) => {
-    const contextValue = useMemo<AccordionContextValue>(() => ({ open }), [open]);
+    const bodyId = useId();
+    const contextValue = useMemo<AccordionContextValue>(
+      () => ({ open, bodyId }),
+      [open, bodyId]
+    );
     return (
       <AccordionContext.Provider value={contextValue}>
         <div
           {...rest}
           ref={ref}
-          className={mergeClassNames("relative", "w-full", className)}
+          className={mergeClassNames("relative w-full", className)}
         >
           {children}
         </div>
@@ -64,35 +61,20 @@ export type AccordionHeaderProps = React.ButtonHTMLAttributes<HTMLButtonElement>
 
 export const AccordionHeader = React.forwardRef<HTMLButtonElement, AccordionHeaderProps>(
   ({ className, children, ...rest }, ref) => {
-    const { open } = useAccordionState();
+    const { open, bodyId } = useAccordionState();
     return (
-      <button
-        {...rest}
-        ref={ref}
-        type="button"
-        className={mergeClassNames("select-none", className)}
-      >
-        {children}
-        <span className="ml-4">
-          {open ? (
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-              <path
-                fillRule="evenodd"
-                d="M5 10a1 1 0 011-1h8a1 1 0 110 2H6a1 1 0 01-1-1z"
-                clipRule="evenodd"
-              />
-            </svg>
-          ) : (
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-              <path
-                fillRule="evenodd"
-                d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z"
-                clipRule="evenodd"
-              />
-            </svg>
-          )}
-        </span>
-      </button>
+      <h3 className="w-full">
+        <button
+          {...rest}
+          ref={ref}
+          type="button"
+          aria-expanded={open}
+          aria-controls={bodyId}
+          className={mergeClassNames("select-none", className)}
+        >
+          {children}
+        </button>
+      </h3>
     );
   }
 );
@@ -100,50 +82,21 @@ AccordionHeader.displayName = "AccordionHeader";
 
 export type AccordionBodyProps = React.HTMLAttributes<HTMLDivElement>;
 
-// Measured-height open/close animation (~200ms), no extra dependency: the
-// inner element's natural content height (its own box plus its own margin,
-// matching what the previous library's outer wrapper used to auto-size to)
-// is measured on every render where it might have changed, and the outer
-// wrapper animates its `height` via a directly-set style property between 0
-// and that measured value. At rest, the closed wrapper is height 0 plus
-// clipped overflow, so it takes no space and shows nothing, and the open
-// wrapper always matches the content's real height.
 export const AccordionBody = React.forwardRef<HTMLDivElement, AccordionBodyProps>(
-  ({ className, children, style, ...rest }, ref) => {
-    const { open } = useAccordionState();
-    const contentRef = useRef<HTMLDivElement | null>(null);
-    const [contentHeight, setContentHeight] = useState(0);
-
-    useLayoutEffect(() => {
-      const node = contentRef.current;
-      if (!node) return;
-      const computed = window.getComputedStyle(node);
-      const marginTop = parseFloat(computed.marginTop) || 0;
-      const marginBottom = parseFloat(computed.marginBottom) || 0;
-      setContentHeight(node.scrollHeight + marginTop + marginBottom);
-    }, [open, children]);
-
+  ({ className, children, ...rest }, ref) => {
+    const { open, bodyId } = useAccordionState();
     return (
       <div
-        className="overflow-hidden"
-        style={{
-          height: open ? contentHeight : 0,
-          transitionProperty: "height",
-          transitionDuration: "200ms",
-          transitionTimingFunction: "linear",
-        }}
+        id={bodyId}
+        className={mergeClassNames(
+          "grid w-full transition-[grid-template-rows,visibility] duration-200 ease-linear",
+          open ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]"
+        )}
       >
-        <div
-          {...rest}
-          ref={(node) => {
-            contentRef.current = node;
-            if (typeof ref === "function") ref(node);
-            else if (ref) ref.current = node;
-          }}
-          style={style}
-          className={mergeClassNames("w-full", className)}
-        >
-          {children}
+        <div className="min-h-0 overflow-hidden">
+          <div {...rest} ref={ref} className={mergeClassNames("w-full", className)}>
+            {children}
+          </div>
         </div>
       </div>
     );

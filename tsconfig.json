@@ -22,12 +22,7 @@
   "include": [
     "next-env.d.ts",
     "**/*.ts",
-    "**/*.tsx",
-    "components/Navbar/MobileNavbar.tsx",
-    "components/Navbar/handheld/DropdownItem.tsx",
-    "components/Hero/handheld/MobileTeam.tsx",
-    "components/LoadingScreen.js",
-    "components/Navbar/handheld/MobileNavbar.tsx"
+    "**/*.tsx"
   ],
   "exclude": [
     "node_modules"

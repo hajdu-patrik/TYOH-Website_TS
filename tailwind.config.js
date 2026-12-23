@@ -9,7 +9,7 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        Roboto: ['"Bitter"', ...defaultTheme.fontFamily.sans],
+        Roboto: ["var(--font-bitter)", ...defaultTheme.fontFamily.sans],
       },
       screens: {
         xs: "250px",

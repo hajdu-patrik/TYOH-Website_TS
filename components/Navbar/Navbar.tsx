@@ -1,7 +1,5 @@
-import dynamic from "next/dynamic";
-
-const NavbarElement = dynamic(() => import("./computer/NavbarElement"), { ssr: false });
-const MobileNavbar = dynamic(() => import("./handheld/MobileNavbar"), { ssr: false });
+import NavbarElement from "./computer/NavbarElement";
+import MobileNavbar from "./handheld/MobileNavbar";
 
 const Navbar: React.FC = () => {
   return (

@@ -12,7 +12,7 @@ export const Hrefs = [
   {
     id: 3,
     name: "Discord",
-    href: "http://discord.gg/tyoh",
+    href: "https://discord.gg/tyoh",
   },
   // {
   //   id: 4,

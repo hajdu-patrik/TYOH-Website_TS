@@ -2,29 +2,24 @@ import React from "react";
 
 /**
  * Single reusable button/link-button component. The visual variants below are
- * copied verbatim (byte-for-byte) from the class strings that already existed
- * at their respective call sites (Navbar desktop links, Navbar mobile links,
- * Footer contact link) - no new variant, colour, spacing or design is
- * introduced here, this only centralises markup that was duplicated.
+ * the ones used by the navbar (desktop and mobile links) and the footer.
  *
  * Polymorphic `as` prop: renders whatever element the call site needs
- * (`a`, `li`, `button`, ...), forwards refs and all native props for that
- * element, and defaults `type="button"` when it renders a real `<button>`
- * (native default absent a `type` prop) - this project has no <form>
- * elements, so a button whose implicit type used to be "submit" behaves
- * identically either way; making it explicit only prevents accidental form
- * submission if one is ever added around it later.
+ * (`a`, `button`, ...), forwards refs and all native props for that element,
+ * and defaults `type="button"` when it renders a real `<button>`, so it can
+ * never submit a form by accident.
  */
 
 type ButtonVariant = "navDesktop" | "navMobile" | "footerLink";
 
 const VARIANT_CLASS_NAMES: Record<ButtonVariant, string> = {
-  // components/Navbar/computer/NavbarElement.tsx - originally on the <li> inside the nav <a>
-  navDesktop: "  shadowmobile | navanimation p-2 transition-transform",
-  // components/Navbar/handheld/MobileNavbar.tsx - originally on each nav <a>
-  navMobile: " shadowmobile | navanimation mb-2 flex items-center border-none py-2 px-4 text-xl",
-  // components/Footer/Footer.tsx - originally on the mailto <a>
-  footerLink: "px-2 text-[4vw] font-extralight hover:underline sm:mr-24 sm:text-[1.5vw] md:mr-32",
+  // components/Navbar/computer/NavbarElement.tsx
+  navDesktop: "shadowmobile | navanimation flex min-h-11 items-center p-2",
+  // components/Navbar/handheld/MobileNavbar.tsx
+  navMobile: "shadowmobile | navanimation mb-2 flex min-h-11 items-center px-4 py-2 text-xl",
+  // components/Footer/Footer.tsx
+  footerLink:
+    "flex min-h-11 items-center px-2 text-[max(0.875rem,4vw)] font-extralight hover:underline sm:mr-24 sm:text-[max(0.875rem,1.5vw)] md:mr-32 lg:min-h-8",
 };
 
 type AsProp<C extends React.ElementType> = { as?: C };

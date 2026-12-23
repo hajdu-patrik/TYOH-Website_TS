@@ -1,0 +1,18 @@
+# The Yard of Horror (TYOH)
+
+> The Yard of Horror (TYOH) is an NFT project on the Cardano blockchain, with a planned mobile game. This is its one-page promotional website.
+
+## Facts stated on the website
+
+- Total supply: 5000 unique NFTs.
+- First Phase: 2000 NFTs. Second Phase: 2900 NFTs. The remaining 100 NFTs are kept for the team and the project treasury.
+- Mint price given by the project: 105 ADA.
+- Whitelist: 500 NFTs can be minted from whitelisted addresses, leaving 1500 for the First Phase public mint.
+- Game: a mobile game where players gather a horde and fight raids by the humans. It is described as coming to the Google Play Store and the App Store.
+- Breeding: two NFTs can be bred to create a third one, and the originals remain.
+
+## Links
+
+- [Website, with the full FAQ](https://tyoh-zeta.vercel.app/)
+- [Twitter](https://twitter.com/tyoh)
+- Contact: theyardofhorror@gmail.com
